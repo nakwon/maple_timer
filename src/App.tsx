@@ -34,11 +34,13 @@ function App() {
         {/* 감시는 탭과 상관없이 계속 돌아야 하므로 알리미 화면은 숨기기만 함 */}
         <div hidden={tab !== 'alarm'}>
           <SubBar />
-          <RunePanel />
-          <BoosterPanel />
-          <BuffPanel />
-          <SettingsPanel />
-          <LogPanel />
+          <div className="panels">
+            <RunePanel />
+            <BuffPanel />
+            <BoosterPanel />
+            <SettingsPanel />
+            <LogPanel />
+          </div>
         </div>
         {tab === 'split' && <SplitPanel />}
       </div>
