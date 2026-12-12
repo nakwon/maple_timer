@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Supertonic 모델 캐시 (scripts/gen-voices.mjs)
+scripts/.cache

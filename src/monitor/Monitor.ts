@@ -184,7 +184,7 @@ export class Monitor {
     this.buffs.timers = []; this.log(`버프 감시 줄: 자동(${BUFF_ROW}번째 화살표)`);
   };
 
-  testVoice = () => speak('룬이 생성되었습니다. 부스터 종료 10초 전', this.cfg);
+  testVoice = () => { speak(this.cfg.rune.message, this.cfg); speak('버프 종료 10초 전', this.cfg); };
 
   // ---------- 진단 저장: 웹페이지가 실제로 받은 화면(PNG)과 그 화면의 판별 결과·설정(JSON)을 내려받음 ----------
   saveDiagnostics = async () => {

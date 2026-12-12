@@ -4,14 +4,16 @@ export interface RuneConfig { enabled: boolean; tol: number; minPx: number; maxP
 export interface BoosterConfig { enabled: boolean; warnBefore: number }
 export interface BuffConfig { enabled: boolean; warnBefore: number; minCount: number } // minCount: 이 개수 이상 함께 꺼질 때만 알림
 export interface Config {
-  tick: number; rate: number; volume: number; voice: string; ocrThresh: number;
+  tick: number; rate: number; volume: number; ocrThresh: number;
+  engine: 'supertonic' | 'browser'; voice: string; // engine: 미리 만든 Supertonic 음성 / 브라우저 음성, voice: 브라우저 음성 이름
   boosterBox: Rect | null; buffRegion: Rect | null; // boosterBox·buffRegion: 직접 지정했을 때만 (없으면 자동)
   rune: RuneConfig; booster: BoosterConfig; buff: BuffConfig;
 }
 
 const KEY = 'maple-alarm';
 const DEFAULTS: Config = {
-  tick: 1, rate: 1.1, volume: 1, voice: '', ocrThresh: 185,
+  tick: 1, rate: 1.1, volume: 1, ocrThresh: 185,
+  engine: 'supertonic', voice: '',
   boosterBox: null, buffRegion: null,
   rune: { enabled: true, tol: 40, minPx: 6, maxPx: 400, maxSize: 30, frames: 3, repeat: 30, message: '룬이 생성되었습니다' },
   booster: { enabled: true, warnBefore: 10 },
