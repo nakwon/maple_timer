@@ -157,6 +157,41 @@ input.inline.wide { width: 64px; }
   .mrow .fee { display: none; }
 }
 
+/* 해방 계산 */
+.lib { margin-top: 12px; --free: #e08a3c; }
+.lib h3 { font-size: 13.5px; font-weight: 700; margin: 18px 0 8px; }
+.lib h3 small { font-weight: 500; color: var(--muted); margin-left: 6px; font-size: 12px; }
+.lib-top { display: grid; grid-template-columns: minmax(280px, 1fr) 2fr; gap: 16px; margin-top: 14px; align-items: start; }
+.lib-opts { display: flex; flex-direction: column; gap: 8px; }
+.lib-opts .field input[type=date] { width: 140px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--text); }
+.lib-refs { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.ltable { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+.ltable th, .ltable td { border: 1px solid var(--line); padding: 5px 10px; text-align: center; white-space: nowrap; }
+.ltable thead th { background: var(--soft); font-weight: 700; font-size: 12.5px; }
+.ltable tbody th { font-weight: 700; text-align: left; }
+.ltable td.mul { color: var(--link); font-weight: 700; }
+.ltable.quests tbody tr { cursor: pointer; }
+.ltable.quests tbody tr:hover { background: var(--soft); }
+.ltable.quests tr.done { background: color-mix(in srgb, var(--danger) 22%, var(--card)); }
+.ltable.quests tr.done:hover { background: color-mix(in srgb, var(--danger) 30%, var(--card)); }
+.ltable.quests tr.now th { color: var(--link); }
+.lib-scroll { overflow-x: auto; }
+.ltable.plan { width: 100%; }
+.ltable.plan th, .ltable.plan td { padding: 0; height: 34px; border-left-color: transparent; border-right-color: transparent; }
+.ltable.plan .grp { border-left: 1px solid var(--line); }
+.ltable.plan th { padding: 0 8px; }
+.ltable.plan td.date, .ltable.plan td.wk { padding: 0 10px; font-weight: 600; }
+.ltable.plan td.wk { border-left: 1px solid var(--line); }
+.ltable.plan td.num { padding: 0 12px; text-align: right; font-weight: 650; }
+.ltable.plan td.free { text-align: center; background: color-mix(in srgb, var(--free) 32%, var(--card)); font-weight: 800; }
+.ltable.plan td.stage { padding: 0 10px; color: var(--muted); font-size: 12px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.ltable.plan tr.cur td.date, .ltable.plan tr.cur td.wk { color: var(--link); }
+.ltable.plan tr.cur { background: color-mix(in srgb, var(--switch) 6%, transparent); }
+select.pc { appearance: none; -webkit-appearance: none; width: 100%; min-width: 38px; height: 32px; border: 0; background: none; text-align: center; text-align-last: center; cursor: pointer; font-weight: 700; color: var(--muted); }
+select.pc.on { color: var(--text); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+select.pc:hover, select.pc:focus { outline: 1px solid var(--line); outline-offset: -2px; }
+@media (max-width: 900px) { .lib-top { grid-template-columns: 1fr; } }
+
 #log { max-height: 220px; overflow: auto; font-size: 12px; font-family: ui-monospace, Consolas, monospace; margin-top: 8px; }
 #log div { padding: 3px 0; border-bottom: 1px dashed var(--line); }
 .steps { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }

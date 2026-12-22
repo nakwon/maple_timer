@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BoosterPanel } from './components/BoosterPanel';
 import { BuffPanel } from './components/BuffPanel';
 import { HelpCard, SubBar, TopBar } from './components/Header';
+import { LiberationPanel } from './components/LiberationPanel';
 import { LogPanel } from './components/LogPanel';
 import { RunePanel } from './components/RunePanel';
 import { SettingsPanel } from './components/SettingsPanel';
@@ -9,9 +10,9 @@ import { SetupOverlay } from './components/SetupOverlay';
 import { SplitPanel } from './components/SplitPanel';
 import { useToggle } from './hooks';
 
-type Tab = 'alarm' | 'split';
-const TABS: [Tab, string][] = [['alarm', '⏰ 알리미'], ['split', '💰 분배 계산기']];
-const tabFromHash = (): Tab => location.hash === '#split' ? 'split' : 'alarm';
+type Tab = 'alarm' | 'split' | 'liberation';
+const TABS: [Tab, string][] = [['alarm', '⏰ 알리미'], ['split', '💰 분배 계산기'], ['liberation', '🔓 해방계산']];
+const tabFromHash = (): Tab => TABS.find(([id]) => id !== 'alarm' && location.hash === `#${id}`)?.[0] ?? 'alarm';
 
 function App() {
   const [help, toggleHelp] = useToggle();
@@ -43,6 +44,7 @@ function App() {
           </div>
         </div>
         {tab === 'split' && <SplitPanel />}
+        {tab === 'liberation' && <LiberationPanel />}
       </div>
       <SetupOverlay />
     </>
