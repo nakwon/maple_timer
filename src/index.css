@@ -125,6 +125,8 @@ input.inline.wide { width: 64px; }
 .split-sum .stat { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 .split-sum .hero { border-color: color-mix(in srgb, var(--final) 45%, var(--line)); background: color-mix(in srgb, var(--final) 10%, var(--card)); }
 .split-sum .hero .val { font-size: 17px; font-weight: 800; color: var(--final); }
+.split-fees { display: flex; gap: 8px 24px; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.split-fees .field { justify-content: flex-start; }
 .split-warn { color: var(--danger); font-size: 13px; font-weight: 700; margin: 10px 0 0; }
 
 .mrow { display: grid; grid-template-columns: 52px minmax(90px, 1.2fr) 56px 82px minmax(200px, 1.6fr) minmax(110px, 0.8fr) 28px; gap: 10px; align-items: center; padding: 8px 6px; border-top: 1px solid var(--line); }

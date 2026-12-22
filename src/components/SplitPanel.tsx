@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { eokText, meso, parseEok } from '../format';
-import { useToggle } from '../hooks';
 import { computeSplit, MAX_MEMBERS, sendRate, splitStore, useSplit, type Member } from '../split';
-import { MoreButton, NumInput } from './controls';
+import { NumInput } from './controls';
 
 const pct = (r: number) => `${(r * 100).toFixed(2).replace(/\.?0+$/, '')}%`;
 
@@ -36,7 +35,7 @@ const editMember = (id: number, mutate: (m: Member) => void) =>
   splitStore.update(s => { const m = s.members.find(x => x.id === id); if (m) mutate(m); });
 
 export function SplitPanel() {
-  const st = useSplit(), r = computeSplit(st), [more, toggleMore] = useToggle();
+  const st = useSplit(), r = computeSplit(st);
   const byId = new Map(r.payouts.map(p => [p.member.id, p]));
   const sellerJoined = st.members.some(m => m.id === st.sellerId && m.joined);
   const setFee = (k: keyof typeof st.fees) => (v: number) => splitStore.update(s => { s.fees[k] = v / 100; });
@@ -57,6 +56,11 @@ export function SplitPanel() {
           <div className="stat"><span className="lbl">참여 인원</span><span className="val">{r.count}명</span></div>
           <div className="stat hero"><span className="lbl">1인당 최종 메소</span><span className="val">{meso(r.share)}</span></div>
         </div>
+      </div>
+      <div className="split-fees">
+        <label className="field">경매장 수수료 (%)<NumInput min="0" max="100" step="0.1" value={st.fees.auction * 100} onValue={setFee('auction')} /></label>
+        <label className="field">전달 수수료 (%)<NumInput min="0" max="100" step="0.1" value={st.fees.send * 100} onValue={setFee('send')} /></label>
+        <label className="field">다른 서버 추가 수수료 (%)<NumInput min="0" max="100" step="0.1" value={st.fees.otherExtra * 100} onValue={setFee('otherExtra')} /></label>
       </div>
       {!sellerJoined && <p className="split-warn">판매자를 고르고 참여에 체크해 주세요.</p>}
 
@@ -97,17 +101,9 @@ export function SplitPanel() {
         <span className="spacer"></span>
         <span className="lbl">전달 수수료 합계 <b>{meso(r.totalSendFee)}</b></span>
         <span className="lbl">판매자가 남기는 금액 <b>{meso(r.sellerKeeps)}</b></span>
-        <MoreButton open={more} onClick={toggleMore} />
       </div>
 
-      <div className="more" hidden={!more}>
-        <div className="fields">
-          <label className="field">경매장 판매 수수료 (%)<NumInput min="0" max="100" step="0.1" value={st.fees.auction * 100} onValue={setFee('auction')} /></label>
-          <label className="field">메소 전달 수수료 (%)<NumInput min="0" max="100" step="0.1" value={st.fees.send * 100} onValue={setFee('send')} /></label>
-          <label className="field">다른 서버 추가 수수료 (%)<NumInput min="0" max="100" step="0.1" value={st.fees.otherExtra * 100} onValue={setFee('otherExtra')} /></label>
-        </div>
-        <p className="hint">다른 서버는 전달 수수료를 뗀 뒤 남은 금액에서 추가 수수료를 한 번 더 뗍니다 (5% → 1% = 실제 5.95%). 보낼 금액은 받는 사람이 몫보다 적게 받지 않도록 1메소 단위로 올려서, 판매자 몫은 몇 메소 차이 날 수 있습니다.</p>
-      </div>
+      <p className="hint">다른 서버는 전달 수수료를 뗀 뒤 남은 금액에서 추가 수수료를 한 번 더 뗍니다 (5% → 1% = 실제 5.95%). 보낼 금액은 받는 사람이 몫보다 적게 받지 않도록 1메소 단위로 올려서, 판매자 몫은 몇 메소 차이 날 수 있습니다.</p>
     </section>
   );
 }
