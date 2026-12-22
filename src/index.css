@@ -105,7 +105,7 @@ input.inline.wide { width: 64px; }
 #overlay.picking { cursor: crosshair; }
 
 /* 탭 */
-.tabs { display: flex; gap: 4px; padding-top: 10px; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: 4px; overflow-x: auto; white-space: nowrap; padding-top: 10px; border-bottom: 1px solid var(--line); }
 .tab { padding: 8px 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--muted); font-weight: 700; text-decoration: none; }
 .tab:hover { color: var(--text); }
 .tab.on { color: var(--text); border-bottom-color: var(--switch); }
@@ -114,16 +114,18 @@ input.inline.wide { width: 64px; }
 /* 분배 계산기 */
 .split { margin-top: 12px; --send: var(--ok); --final: var(--link); }
 .split-top { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 16px; margin-top: 14px; align-items: start; }
+.split-top > *, .lib-top > * { min-width: 0; }
 .split-in { display: flex; flex-direction: column; gap: 10px; }
 .price { display: flex; flex-direction: column; gap: 4px; }
 .price input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
 .price input:focus { outline: 2px solid color-mix(in srgb, var(--switch) 35%, transparent); border-color: var(--switch); }
 .price-box { display: flex; align-items: center; gap: 8px; }
-.price-box input { flex: 1; min-width: 0; }
+.price-box input { flex: 1; min-width: 0; width: 0; } /* 입력칸 기본 폭(글자 20칸)이 카드를 밀어내지 않게 */
 .price-box .unit { font-size: 18px; font-weight: 800; color: var(--muted); }
 .price-read { font-size: 13px; font-weight: 700; color: var(--link); }
 .fee-pick { display: flex; align-items: center; gap: 10px; }
 .split-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.split-sum .val { white-space: normal; overflow: visible; word-break: keep-all; } /* 좁으면 '33억 / 5,620만'처럼 줄을 바꿔서 다 보이게 */
 .split-sum .stat { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 .split-sum .hero { border-color: color-mix(in srgb, var(--final) 45%, var(--line)); background: color-mix(in srgb, var(--final) 10%, var(--card)); }
 .split-sum .hero .val { font-size: 17px; font-weight: 800; color: var(--final); }
