@@ -16,7 +16,7 @@ button, input, select { font: inherit; color: inherit; }
 
 /* 상단 바 */
 .topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 6px 0 12px; border-bottom: 1px solid var(--line); }
-.topbar h1 { font-size: 21.6px; font-weight: 700; margin: 0; flex: 1; letter-spacing: -0.02em; }
+.topbar h1 { font-size: 21.6px; font-weight: 700; margin: 0; flex: 1; white-space: nowrap; letter-spacing: -0.02em; }
 .share-pill { display: inline-flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; border-radius: 999px; border: 1px solid var(--pill-line); background: var(--pill-bg); color: var(--pill-text); cursor: pointer; font-size: 12.5px; font-weight: 800; }
 .share-pill .act { padding: 2px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--pill-line); font-weight: 700; }
 .share-pill.live { background: color-mix(in srgb, var(--ok) 12%, var(--card)); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); color: var(--ok); }
@@ -114,6 +114,7 @@ input.inline.wide { width: 64px; }
 /* 분배 계산기 */
 .split { margin-top: 12px; --send: var(--ok); --final: var(--link); }
 .split-top { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 16px; margin-top: 14px; align-items: start; }
+.split-in { display: flex; flex-direction: column; gap: 10px; }
 .price { display: flex; flex-direction: column; gap: 4px; }
 .price input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
 .price input:focus { outline: 2px solid color-mix(in srgb, var(--switch) 35%, transparent); border-color: var(--switch); }
@@ -121,42 +122,59 @@ input.inline.wide { width: 64px; }
 .price-box input { flex: 1; min-width: 0; }
 .price-box .unit { font-size: 18px; font-weight: 800; color: var(--muted); }
 .price-read { font-size: 13px; font-weight: 700; color: var(--link); }
+.fee-pick { display: flex; align-items: center; gap: 10px; }
 .split-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .split-sum .stat { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 .split-sum .hero { border-color: color-mix(in srgb, var(--final) 45%, var(--line)); background: color-mix(in srgb, var(--final) 10%, var(--card)); }
 .split-sum .hero .val { font-size: 17px; font-weight: 800; color: var(--final); }
-.split-fees { display: flex; gap: 8px 24px; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
-.split-fees .field { justify-content: flex-start; }
-.split-warn { color: var(--danger); font-size: 13px; font-weight: 700; margin: 10px 0 0; }
 
-.mrow { display: grid; grid-template-columns: 52px minmax(90px, 1.2fr) 56px 82px minmax(200px, 1.6fr) minmax(110px, 0.8fr) 28px; gap: 10px; align-items: center; padding: 8px 6px; border-top: 1px solid var(--line); }
+/* 3% / 5% 고르기, 다른 서버 칩 */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex: none; }
+.seg button { padding: 4px 10px; border: 0; background: var(--card); cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--switch); color: var(--card); }
+.chip { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); cursor: pointer; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.chip.on { border-color: var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, var(--card)); }
+
+.mrow { display: grid; grid-template-columns: minmax(90px, 1fr) 48px minmax(250px, 1.6fr) minmax(190px, 1.4fr) minmax(100px, 0.7fr) 28px; gap: 10px; align-items: center; padding: 8px 6px; border-top: 1px solid var(--line); }
 .mrow.mhead { margin-top: 14px; border-top: 0; font-size: 12px; color: var(--muted); font-weight: 600; padding-bottom: 4px; }
-.mrow > input[type=radio] { justify-self: center; accent-color: var(--switch); width: 16px; height: 16px; }
-.mrow.seller { background: color-mix(in srgb, var(--switch) 5%, transparent); border-radius: 8px; }
-.mrow.out .mname, .mrow.out .num { opacity: .45; }
+.mrow.out .mname, .mrow.out .num, .mrow.out .mfee { opacity: .45; }
 .mname { min-width: 0; padding: 4px 8px; border: 1px solid transparent; border-radius: 6px; background: none; font-weight: 700; }
 .mname:hover, .mname:focus { border-color: var(--line); background: var(--bg); }
-.other { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-.other input { accent-color: var(--switch); width: 16px; height: 16px; margin: 0; }
-.other small { color: var(--muted); font-size: 11.5px; }
+.mfee { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.mfee small { color: var(--warn); font-size: 11.5px; font-weight: 700; }
 .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .num i { font-style: normal; color: var(--muted); font-size: 12.5px; font-weight: 600; }
-.mhead .num { text-align: right; }
+.fee small { display: none; }
 .send { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; font-size: 16px; font-weight: 800; color: var(--send); background: color-mix(in srgb, var(--send) 10%, var(--card)); }
 .fee { color: var(--muted); font-size: 12.5px; }
 .copy { padding: 2px 8px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--send) 40%, var(--line)); background: var(--card); color: var(--send); font-size: 11.5px; font-weight: 700; cursor: pointer; }
 .copy:hover { background: color-mix(in srgb, var(--send) 14%, var(--card)); }
-.split-foot { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.split-foot { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .split-foot .spacer { flex: 1; }
 .split-foot b { color: var(--text); margin-left: 4px; }
 .btn:disabled, .icon-btn:disabled { opacity: .4; cursor: default; }
 @media (max-width: 900px) {
   .split-top { grid-template-columns: 1fr; }
   .split-sum { grid-template-columns: 1fr 1fr; }
-  .mrow { grid-template-columns: 28px 1fr 44px 70px 28px; }
+}
+/* 휴대폰: 파티원마다 이름·참여·빼기 / 수수료 고르기 / 보낼 금액 세 줄 */
+@media (max-width: 700px) {
   .mrow.mhead { display: none; }
-  .mrow .send { grid-column: 2 / -1; }
-  .mrow .fee { display: none; }
+  .mrow { grid-template-columns: 1fr auto 28px; grid-template-areas: "name join del" "fee fee fee" "send send send" "cost cost cost"; gap: 8px; padding: 12px 2px; }
+  .mrow .mname { grid-area: name; }
+  .mrow .mjoin { grid-area: join; }
+  .mrow .mdel { grid-area: del; }
+  .mrow .mfee { grid-area: fee; }
+  .mrow .send { grid-area: send; justify-content: space-between; font-size: 18px; padding: 8px 10px; }
+  .mrow .fee { grid-area: cost; margin-top: -4px; font-size: 12px; }
+  .mrow .fee small { display: inline; }
+  .mrow.out .fee { display: none; }
+  .seg button { padding: 6px 14px; font-size: 13px; }
+  .chip { padding: 6px 12px; }
+  .split-foot { flex-direction: column; align-items: stretch; }
+  .split-foot .spacer { display: none; }
+  .split-foot .lbl { display: flex; justify-content: space-between; font-size: 13px; }
 }
 
 /* 해방 계산 */
@@ -192,7 +210,31 @@ input.inline.wide { width: 64px; }
 select.pc { appearance: none; -webkit-appearance: none; width: 100%; min-width: 38px; height: 32px; border: 0; background: none; text-align: center; text-align-last: center; cursor: pointer; font-weight: 700; color: var(--muted); }
 select.pc.on { color: var(--text); background: color-mix(in srgb, var(--ok) 12%, transparent); }
 select.pc:hover, select.pc:focus { outline: 1px solid var(--line); outline-offset: -2px; }
+/* 가로로 밀어도 날짜·주차는 왼쪽에 고정 */
+.ltable.plan .stick { position: sticky; z-index: 1; background: var(--card); }
+.ltable.plan thead .stick { background: color-mix(in srgb, var(--soft) 100%, var(--card)); }
+.ltable.plan .stick.d { left: 0; min-width: 56px; }
+.ltable.plan .stick.w { left: 56px; min-width: 64px; }
+.ltable.plan tr.cur .stick { background: color-mix(in srgb, var(--switch) 6%, var(--card)); }
 @media (max-width: 900px) { .lib-top { grid-template-columns: 1fr; } }
+/* 휴대폰: 주차 표 대신 주차 카드 */
+.wcards { display: none; flex-direction: column; gap: 8px; }
+.wcard { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); overflow: hidden; }
+.wcard.cur { border-color: color-mix(in srgb, var(--switch) 55%, var(--line)); }
+.whead { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr 16px; align-items: center; gap: 6px; width: 100%; padding: 10px 12px; border: 0; background: none; cursor: pointer; text-align: left; font-variant-numeric: tabular-nums; }
+.whead small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
+.whead .wk { font-weight: 800; }
+.wcard.cur .whead .wk { color: var(--link); }
+.whead .wnum, .whead .wleft { font-weight: 700; text-align: right; }
+.whead .wleft.free { align-self: stretch; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: color-mix(in srgb, var(--free) 32%, var(--card)); font-weight: 800; }
+.whead .chev { color: var(--muted); text-align: right; }
+.wbody { padding: 0 12px 10px; border-top: 1px dashed var(--line); }
+.wboss { display: grid; grid-template-columns: 1fr 72px 72px; gap: 8px; align-items: center; padding: 3px 0; font-weight: 700; font-size: 13.5px; }
+.wboss.whd { font-size: 12px; color: var(--muted); font-weight: 600; text-align: center; padding-top: 8px; }
+.wboss select.pc { height: 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.wboss select.pc.on { background: color-mix(in srgb, var(--ok) 14%, var(--card)); }
+@media (max-width: 700px) { .wcards { display: flex; } .lib-scroll { display: none; } }
+@media (max-width: 600px) { .lib-refs { gap: 0 16px; } .lib-refs > div { flex: 1 1 100%; } .lib-refs .ltable { width: 100%; } }
 
 #log { max-height: 220px; overflow: auto; font-size: 12px; font-family: ui-monospace, Consolas, monospace; margin-top: 8px; }
 #log div { padding: 3px 0; border-bottom: 1px dashed var(--line); }

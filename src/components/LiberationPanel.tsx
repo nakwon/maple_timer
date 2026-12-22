@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BOSSES, cellKey, computeLib, libStore, MAX_PARTY, PASS_MULT, QUESTS, TOTAL_NEED, useLib, type Diff } from '../liberation';
+import { BOSSES, cellKey, computeLib, libStore, MAX_PARTY, PASS_MULT, QUESTS, TOTAL_NEED, useLib, type Diff, type WeekRow } from '../liberation';
 import { NumInput } from './controls';
 
 const md = (d: Date) => `${d.getMonth() + 1}/${d.getDate()}`;
@@ -19,12 +19,49 @@ function PartyCell({ week, k }: { week: number; k: string }) {
   );
 }
 
+const isCurrent = (d: Date, today: Date) => today >= d && today < new Date(d.getTime() + 7 * 864e5);
+
+// 휴대폰: 주차마다 카드로 세로로 쌓고, 누르면 그 주의 보스 입력이 펼쳐짐
+function WeekCards({ rows, cur }: { rows: WeekRow[]; cur: number }) {
+  const [open, setOpen] = useState(() => new Set([Math.max(0, cur)]));
+  const toggle = (i: number) => setOpen(s => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; });
+  return (
+    <div className="wcards">
+      {rows.map((row, i) => (
+        <div key={i} className={`wcard${i === cur ? ' cur' : ''}${row.free ? ' free' : ''}`}>
+          <button className="whead" aria-expanded={open.has(i)} onClick={() => toggle(i)}>
+            <span className="wk">{i + 1}주차 <small>{md(row.date)}</small></span>
+            <span className="wnum"><small>합</small>{n(row.sum)}</span>
+            <span className="wnum"><small>누적</small>{n(row.total)}</span>
+            <span className={row.free ? 'wleft free' : 'wleft'}>{row.free ? '해방' : <><small>남음</small>{n(row.left)}</>}</span>
+            <span className="chev">{open.has(i) ? '⌄' : '›'}</span>
+          </button>
+          {open.has(i) && (
+            <div className="wbody">
+              <div className="wboss whd"><span></span><span>노말</span><span>하드</span></div>
+              {BOSSES.map(b => (
+                <div key={b.id} className="wboss">
+                  <span>{b.name}</span>
+                  {b.normal ? <PartyCell week={i} k={cellKey(b.id, 'normal')} /> : <span></span>}
+                  <PartyCell week={i} k={cellKey(b.id, 'hard')} />
+                </div>
+              ))}
+              {!row.free && <p className="hint">진행 중: {row.stage}</p>}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function LiberationPanel() {
   const st = useLib(), r = computeLib(st);
   const mult = st.pass ? PASS_MULT : 1;
   const free = r.freeAt >= 0 ? r.rows[r.freeAt] : undefined;
   const lastLeft = r.rows.length ? r.rows[r.rows.length - 1].left : r.startLeft;
   const [today] = useState(() => new Date());
+  const curWeek = r.rows.findIndex(row => isCurrent(row.date, today));
 
   return (
     <section className="card lib">
@@ -89,11 +126,12 @@ export function LiberationPanel() {
       </div>
 
       <h3>주차별 계획</h3>
+      <WeekCards rows={r.rows} cur={curWeek} />
       <div className="lib-scroll">
         <table className="ltable plan">
           <thead>
             <tr>
-              <th rowSpan={2}>{st.start.slice(0, 4)}</th><th rowSpan={2}></th>
+              <th rowSpan={2} className="stick d">{st.start.slice(0, 4)}</th><th rowSpan={2} className="stick w"></th>
               {BOSSES.map(b => <th key={b.id} colSpan={b.normal ? 2 : 1} className="grp">{b.name}</th>)}
               <th rowSpan={2} className="grp">합</th><th rowSpan={2}>누적</th><th rowSpan={2}>남은 양</th><th rowSpan={2}>진행</th>
             </tr>
@@ -101,10 +139,10 @@ export function LiberationPanel() {
           </thead>
           <tbody>
             {r.rows.map((row, i) => {
-              const cur = today >= row.date && today < new Date(row.date.getTime() + 7 * 864e5);
+              const cur = i === curWeek;
               return (
                 <tr key={i} className={cur ? 'cur' : ''}>
-                  <td className="date">{md(row.date)}</td><td className="wk">{i + 1}주차</td>
+                  <td className="date stick d">{md(row.date)}</td><td className="wk stick w">{i + 1}주차</td>
                   {COLS.map(c => {
                     const k = cellKey(c.boss.id, c.d);
                     return <td key={k} className={c.d === 'normal' || !c.boss.normal ? 'grp' : ''}><PartyCell week={i} k={k} /></td>;
