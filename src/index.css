@@ -190,11 +190,6 @@ input.inline.wide { width: 64px; }
 .ltable thead th { background: var(--soft); font-weight: 700; font-size: 12.5px; }
 .ltable tbody th { font-weight: 700; text-align: left; }
 .ltable td.mul { color: var(--link); font-weight: 700; }
-.ltable.quests tbody tr { cursor: pointer; }
-.ltable.quests tbody tr:hover { background: var(--soft); }
-.ltable.quests tr.done { background: color-mix(in srgb, var(--danger) 22%, var(--card)); }
-.ltable.quests tr.done:hover { background: color-mix(in srgb, var(--danger) 30%, var(--card)); }
-.ltable.quests tr.now th { color: var(--link); }
 .lib-scroll { overflow-x: auto; }
 .ltable.plan { width: 100%; }
 .ltable.plan th, .ltable.plan td { padding: 0; height: 34px; border-left-color: transparent; border-right-color: transparent; }
@@ -233,7 +228,8 @@ select.pc:hover, select.pc:focus { outline: 1px solid var(--line); outline-offse
 .wboss.whd { font-size: 12px; color: var(--muted); font-weight: 600; text-align: center; padding-top: 8px; }
 .wboss select.pc { height: 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
 .wboss select.pc.on { background: color-mix(in srgb, var(--ok) 14%, var(--card)); }
-@media (max-width: 700px) { .wcards { display: flex; } .lib-scroll { display: none; } }
+/* 휴대폰: 요약 → 주차 카드 → 참고 표(보스별 흔적·해방 퀘스트) 순서 */
+@media (max-width: 700px) { .wcards { display: flex; } .lib-scroll { display: none; } .lib { display: flex; flex-direction: column; } .lib-refs { order: 1; margin-top: 8px; } }
 @media (max-width: 600px) { .lib-refs { gap: 0 16px; } .lib-refs > div { flex: 1 1 100%; } .lib-refs .ltable { width: 100%; } }
 
 #log { max-height: 220px; overflow: auto; font-size: 12px; font-family: ui-monospace, Consolas, monospace; margin-top: 8px; }

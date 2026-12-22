@@ -30,7 +30,7 @@ export const MAX_PARTY = 6;
 export const cellKey = (bossId: string, d: Diff) => `${bossId}.${d}`;
 // 주차 하나: 칸 키 → 파티 인원 (없으면 안 잡음)
 export interface Week { clears: Record<string, number> }
-export interface LibState { start: string; pass: boolean; done: number; held: number; weeks: Week[] }
+export interface LibState { start: string; pass: boolean; weeks: Week[] }
 
 export const traces = (base: number, party: number, pass: boolean) => party > 0 ? Math.floor(base * (pass ? PASS_MULT : 1) / party) : 0;
 
@@ -44,7 +44,7 @@ export function weekSum(w: Week, pass: boolean) {
 }
 
 export interface WeekRow { date: Date; sum: number; total: number; left: number; free: boolean; stage: string }
-export interface LibResult { doneNeed: number; startLeft: number; rows: WeekRow[]; freeAt: number } // freeAt: 해방되는 주차 index (-1이면 아직)
+export interface LibResult { rows: WeekRow[]; freeAt: number } // freeAt: 해방되는 주차 index (-1이면 아직)
 
 // 누적 흔적으로 지금 진행 중인 퀘스트 단계
 const stageAt = (progress: number) => {
@@ -56,19 +56,17 @@ const stageAt = (progress: number) => {
 export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 export const parseDate = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 
-export function computeLib({ start, pass, done, held, weeks }: LibState): LibResult {
-  const doneNeed = QUESTS.slice(0, done).reduce((s, q) => s + q.need, 0);
-  const base = doneNeed + held, startLeft = Math.max(0, TOTAL_NEED - base);
+export function computeLib({ start, pass, weeks }: LibState): LibResult {
   const s0 = parseDate(start);
-  let total = 0, freeAt = startLeft === 0 ? 0 : -1;
+  let total = 0, freeAt = -1;
   const rows = weeks.map((w, i) => {
     const sum = weekSum(w, pass);
     total += sum;
-    const left = TOTAL_NEED - base - total;
+    const left = TOTAL_NEED - total;
     if (left <= 0 && freeAt < 0) freeAt = i;
-    return { date: addDays(s0, i * 7), sum, total, left, free: left <= 0, stage: stageAt(base + total) };
+    return { date: addDays(s0, i * 7), sum, total, left, free: left <= 0, stage: stageAt(total) };
   });
-  return { doneNeed, startLeft, rows, freeAt };
+  return { rows, freeAt };
 }
 
 // 매주 목요일 초기화 — 오늘이 속한 주의 목요일
@@ -78,14 +76,14 @@ export const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 
 const hardSolo = () => Object.fromEntries(BOSSES.filter(b => b.id !== 'bm').map(b => [cellKey(b.id, 'hard'), 1]));
 const KEY = 'maple-liberation';
 const DEFAULTS = (): LibState => ({
-  start: isoDate(thisThursday()), pass: true, done: 0, held: 0,
+  start: isoDate(thisThursday()), pass: true,
   weeks: Array.from({ length: 8 }, () => ({ clears: hardSolo() })),
 });
 
 function load(): LibState {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (s && Array.isArray(s.weeks)) return { ...DEFAULTS(), ...s };
+    if (s && Array.isArray(s.weeks)) { delete s.done; delete s.held; return { ...DEFAULTS(), ...s }; }
   } catch { /* 저장된 값이 깨졌으면 기본값 */ }
   return DEFAULTS();
 }

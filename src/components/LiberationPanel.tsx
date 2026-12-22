@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { BOSSES, cellKey, computeLib, libStore, MAX_PARTY, PASS_MULT, QUESTS, TOTAL_NEED, useLib, type Diff, type WeekRow } from '../liberation';
-import { NumInput } from './controls';
 
 const md = (d: Date) => `${d.getMonth() + 1}/${d.getDate()}`;
 const n = (v: number) => v.toLocaleString();
@@ -59,7 +58,7 @@ export function LiberationPanel() {
   const st = useLib(), r = computeLib(st);
   const mult = st.pass ? PASS_MULT : 1;
   const free = r.freeAt >= 0 ? r.rows[r.freeAt] : undefined;
-  const lastLeft = r.rows.length ? r.rows[r.rows.length - 1].left : r.startLeft;
+  const lastLeft = r.rows.length ? r.rows[r.rows.length - 1].left : TOTAL_NEED;
   const [today] = useState(() => new Date());
   const curWeek = r.rows.findIndex(row => isCurrent(row.date, today));
 
@@ -77,15 +76,14 @@ export function LiberationPanel() {
           <label className="field">제네시스 패스 (흔적 ×{PASS_MULT})
             <input type="checkbox" className="switch" checked={st.pass} onChange={e => libStore.update(s => { s.pass = e.target.checked; })} />
           </label>
-          <label className="field">진행 중 퀘스트에 모은 흔적<NumInput min="0" step="10" value={st.held} onValue={v => libStore.update(s => { s.held = Math.max(0, v); })} /></label>
         </div>
         <div className="split-sum">
           <div className="stat"><span className="lbl">해방까지 필요</span><span className="val">{n(TOTAL_NEED)}</span></div>
-          <div className="stat"><span className="lbl">이미 모은 흔적</span><span className="val">{n(r.doneNeed + st.held)}</span></div>
-          <div className="stat"><span className="lbl">남은 흔적</span><span className="val">{n(r.startLeft)}</span></div>
+          <div className="stat"><span className="lbl">계획대로 모으는 흔적</span><span className="val">{n(r.rows.length ? r.rows[r.rows.length - 1].total : 0)}</span></div>
+          <div className="stat"><span className="lbl">계획 끝나고 남는 양</span><span className="val">{n(Math.max(0, lastLeft))}</span></div>
           <div className="stat hero">
             <span className="lbl">예상 해방</span>
-            <span className="val">{r.startLeft === 0 ? '해방 완료' : free ? `${r.freeAt + 1}주차 (${md(free.date)})` : `${n(lastLeft)} 부족`}</span>
+            <span className="val">{free ? `${r.freeAt + 1}주차 (${md(free.date)})` : `${n(lastLeft)} 부족`}</span>
           </div>
         </div>
       </div>
@@ -106,20 +104,13 @@ export function LiberationPanel() {
           </table>
         </div>
         <div>
-          <h3>해방 퀘스트 <small>깬 단계를 누르세요</small></h3>
+          <h3>해방 퀘스트</h3>
           <table className="ltable ref quests">
             <thead><tr><th></th><th>필요</th><th>누적</th></tr></thead>
             <tbody>
-              {QUESTS.map((q, i) => {
-                const acc = QUESTS.slice(0, i + 1).reduce((s, x) => s + x.need, 0);
-                return (
-                  <tr key={q.name} className={i < st.done ? 'done' : i === st.done ? 'now' : ''}
-                    title={i < st.done ? '이 단계부터 안 깬 것으로' : '여기까지 깬 것으로'}
-                    onClick={() => libStore.update(s => { s.done = i < s.done ? i : i + 1; s.held = 0; })}>
-                    <th>{i < st.done ? '✓ ' : ''}{q.name}</th><td>{n(q.need)}</td><td>{n(acc)}</td>
-                  </tr>
-                );
-              })}
+              {QUESTS.map((q, i) => (
+                <tr key={q.name}><th>{q.name}</th><td>{n(q.need)}</td><td>{n(QUESTS.slice(0, i + 1).reduce((s, x) => s + x.need, 0))}</td></tr>
+              ))}
             </tbody>
           </table>
         </div>
