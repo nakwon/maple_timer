@@ -5,7 +5,10 @@ const md = (d: Date) => `${d.getMonth() + 1}/${d.getDate()}`;
 const n = (v: number) => v.toLocaleString();
 const DIFFS: [Diff, string][] = [['normal', '노말'], ['hard', '하드']];
 // 표의 칸: 보스·난이도 쌍 (검마는 하드만)
-const COLS = BOSSES.flatMap(b => DIFFS.filter(([d]) => b[d]).map(([d, label]) => ({ boss: b, d, label })));
+// alt: 보스마다 번갈아 옅은 바탕을 깔아 어느 보스 칸인지 구분
+const COLS = BOSSES.flatMap((b, bi) => DIFFS.filter(([d]) => b[d]).map(([d, label]) => ({ boss: b, d, label, alt: bi % 2 === 1 })));
+// pl: 같은 보스의 노말 칸 (오른쪽 하드 칸과의 사이 선만 옅게)
+const cellCls = (c: (typeof COLS)[number], extra = '') => [extra, c.d === 'normal' && c.boss.normal ? 'pl' : '', c.alt ? 'alt' : ''].filter(Boolean).join(' ');
 
 function PartyCell({ week, k }: { week: number; k: string }) {
   const st = useLib(), v = st.weeks[week].clears[k] || 0;
@@ -82,13 +85,19 @@ export function LiberationPanel({ standalone = false }: { standalone?: boolean }
       <WeekCards rows={r.rows} cur={curWeek} />
       <div className="lib-scroll">
         <table className="ltable plan">
+          {/* 칸 폭을 고정해 숫자가 바뀌어도 표가 흔들리지 않게 */}
+          <colgroup>
+            <col className="c-d" /><col className="c-w" />
+            {COLS.map(c => <col key={cellKey(c.boss.id, c.d)} />)}
+            <col className="c-n" /><col className="c-n" /><col className="c-n" /><col className="c-s" />
+          </colgroup>
           <thead>
             <tr>
               <th rowSpan={2} className="stick d">{st.start.slice(0, 4)}</th><th rowSpan={2} className="stick w"></th>
-              {BOSSES.map(b => <th key={b.id} colSpan={b.normal ? 2 : 1} className="grp">{b.name}</th>)}
+              {BOSSES.map((b, bi) => <th key={b.id} colSpan={b.normal ? 2 : 1} className={bi % 2 ? 'grp alt' : 'grp'}>{b.name}</th>)}
               <th rowSpan={2} className="grp">합</th><th rowSpan={2}>누적</th><th rowSpan={2}>남은 양</th><th rowSpan={2}>진행</th>
             </tr>
-            <tr>{COLS.map(c => <th key={cellKey(c.boss.id, c.d)} className={c.d === 'normal' || !c.boss.normal ? 'sub grp' : 'sub'}>{c.boss.normal ? c.label : ''}</th>)}</tr>
+            <tr>{COLS.map(c => <th key={cellKey(c.boss.id, c.d)} className={cellCls(c, 'sub')}>{c.boss.normal ? c.label : ''}</th>)}</tr>
           </thead>
           <tbody>
             {r.rows.map((row, i) => {
@@ -98,7 +107,7 @@ export function LiberationPanel({ standalone = false }: { standalone?: boolean }
                   <td className="date stick d">{md(row.date)}</td><td className="wk stick w">{i + 1}주차</td>
                   {COLS.map(c => {
                     const k = cellKey(c.boss.id, c.d);
-                    return <td key={k} className={c.d === 'normal' || !c.boss.normal ? 'grp' : ''}><PartyCell week={i} k={k} /></td>;
+                    return <td key={k} className={cellCls(c)}><PartyCell week={i} k={k} /></td>;
                   })}
                   <td className="num grp">{n(row.sum)}</td>
                   <td className="num">{n(row.total)}</td>

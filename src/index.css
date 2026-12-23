@@ -195,15 +195,20 @@ input.inline.wide { width: 64px; }
 .ltable tbody th { font-weight: 700; text-align: left; }
 .ltable td.mul { color: var(--link); font-weight: 700; }
 .lib-scroll { overflow-x: auto; }
-.ltable.plan { width: 100%; }
-.ltable.plan th, .ltable.plan td { padding: 0; height: 34px; border-left-color: transparent; border-right-color: transparent; }
-.ltable.plan .grp { border-left: 1px solid var(--line); }
+.ltable.plan { width: 100%; min-width: 1080px; table-layout: fixed; }
+.ltable.plan col.c-d { width: 56px; } .ltable.plan col.c-w { width: 64px; }
+.ltable.plan col.c-n { width: 70px; } .ltable.plan col.c-s { width: 84px; }
+/* 보스마다 번갈아 옅은 바탕 + 보스 사이 구분선을 조금 더 진하게 */
+.ltable.plan .alt { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.ltable.plan thead th.alt { background: color-mix(in srgb, var(--text) 4%, var(--soft)); }
+/* 세로선은 표 전체에 같은 굵기로, 같은 보스의 노말|하드 사이만 옅게 (border-collapse에선 왼쪽 칸의 선이 이김) */
+.ltable.plan th, .ltable.plan td { padding: 0; height: 34px; border-color: color-mix(in srgb, var(--text) 16%, var(--line)); }
+.ltable.plan .pl { border-right-color: color-mix(in srgb, var(--line) 55%, transparent); }
 .ltable.plan th { padding: 0 8px; }
 .ltable.plan td.date, .ltable.plan td.wk { padding: 0 10px; font-weight: 600; }
-.ltable.plan td.wk { border-left: 1px solid var(--line); }
 .ltable.plan td.num { padding: 0 12px; text-align: right; font-weight: 650; }
 .ltable.plan td.free { text-align: center; color: var(--free); background: color-mix(in srgb, var(--free) 13%, var(--card)); font-weight: 800; letter-spacing: .02em; }
-.ltable.plan td.stage { padding: 0 10px; color: var(--muted); font-size: 12px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.ltable.plan td.stage { padding: 0 10px; color: var(--muted); font-size: 12px; }
 .ltable.plan tr.cur td.date, .ltable.plan tr.cur td.wk { color: var(--link); }
 .ltable.plan tr.cur td.date { box-shadow: inset 3px 0 var(--link); }
 select.pc { appearance: none; -webkit-appearance: none; width: 100%; min-width: 38px; height: 32px; border: 0; background: none; text-align: center; text-align-last: center; cursor: pointer; font-weight: 700; color: var(--muted); }
@@ -221,7 +226,7 @@ select.pc:hover, select.pc:focus-visible { outline: 1.5px solid var(--pick); out
 .wcards { display: none; flex-direction: column; gap: 8px; }
 .wcard { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); overflow: hidden; }
 .wcard.cur { border-color: color-mix(in srgb, var(--link) 55%, var(--line)); }
-.whead { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr 16px; align-items: center; gap: 6px; width: 100%; padding: 10px 12px; border: 0; background: none; cursor: pointer; text-align: left; font-variant-numeric: tabular-nums; }
+.whead { display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)) 16px; align-items: center; gap: 6px; width: 100%; padding: 10px 12px; border: 0; background: none; cursor: pointer; text-align: left; font-variant-numeric: tabular-nums; }
 .whead small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
 .whead .wk { font-weight: 800; }
 .wcard.cur .whead .wk { color: var(--link); }
