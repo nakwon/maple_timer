@@ -73,11 +73,10 @@ export function computeLib({ start, pass, weeks }: LibState): LibResult {
 export const thisThursday = (now = new Date()) => addDays(now, -((now.getDay() + 3) % 7));
 export const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-const hardSolo = () => Object.fromEntries(BOSSES.filter(b => b.id !== 'bm').map(b => [cellKey(b.id, 'hard'), 1]));
 const KEY = 'maple-liberation';
 const DEFAULTS = (): LibState => ({
   start: isoDate(thisThursday()), pass: true,
-  weeks: Array.from({ length: 8 }, () => ({ clears: hardSolo() })),
+  weeks: Array.from({ length: 4 }, () => ({ clears: {} })), // 처음엔 빈 4주
 });
 
 function load(): LibState {

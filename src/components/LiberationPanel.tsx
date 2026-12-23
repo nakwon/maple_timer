@@ -54,7 +54,7 @@ function WeekCards({ rows, cur }: { rows: WeekRow[]; cur: number }) {
   );
 }
 
-export function LiberationPanel() {
+export function LiberationPanel({ standalone = false }: { standalone?: boolean }) {
   const st = useLib(), r = computeLib(st);
   const mult = st.pass ? PASS_MULT : 1;
   const free = r.freeAt >= 0 ? r.rows[r.freeAt] : undefined;
@@ -66,6 +66,9 @@ export function LiberationPanel() {
     <section className="card lib">
       <div className="card-head">
         <h2>제네시스 해방 계산기</h2>
+        {standalone
+          ? <a className="link" href={import.meta.env.BASE_URL}>메이플 알리미 ↗</a>
+          : <a className="link" href={`${import.meta.env.BASE_URL}liberation/`} target="_blank" rel="noopener">따로 보기 ↗</a>}
         <span className="spacer"></span>
         <span className="lbl">표의 숫자는 그 보스를 잡은 파티 인원 (1 = 솔로) — 흔적은 인원수로 나눠 받습니다</span>
       </div>
@@ -85,34 +88,6 @@ export function LiberationPanel() {
             <span className="lbl">예상 해방</span>
             <span className="val">{free ? `${r.freeAt + 1}주차 (${md(free.date)})` : `${n(lastLeft)} 부족`}</span>
           </div>
-        </div>
-      </div>
-
-      <div className="lib-refs">
-        <div>
-          <h3>보스별 흔적</h3>
-          <table className="ltable ref">
-            <thead><tr><th></th><th>노말</th><th>하드</th>{st.pass && <><th>노말 ×{mult}</th><th>하드 ×{mult}</th></>}</tr></thead>
-            <tbody>
-              {BOSSES.map(b => (
-                <tr key={b.id}>
-                  <th>{b.name}</th><td>{b.normal ?? ''}</td><td>{b.hard}</td>
-                  {st.pass && <><td className="mul">{b.normal ? b.normal * mult : ''}</td><td className="mul">{b.hard * mult}</td></>}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div>
-          <h3>해방 퀘스트</h3>
-          <table className="ltable ref quests">
-            <thead><tr><th></th><th>필요</th><th>누적</th></tr></thead>
-            <tbody>
-              {QUESTS.map((q, i) => (
-                <tr key={q.name}><th>{q.name}</th><td>{n(q.need)}</td><td>{n(QUESTS.slice(0, i + 1).reduce((s, x) => s + x.need, 0))}</td></tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       </div>
 
@@ -160,6 +135,34 @@ export function LiberationPanel() {
         <span className="spacer"></span>
         <span className="lbl">새 주차는 바로 위 주차 구성을 그대로 가져옵니다 (검마 제외)</span>
         <button className="link" onClick={() => { if (confirm('해방 계산을 처음 상태로 되돌릴까요?')) libStore.reset(); }}>초기화</button>
+      </div>
+
+      <div className="lib-refs">
+        <div>
+          <h3>보스별 흔적</h3>
+          <table className="ltable ref">
+            <thead><tr><th></th><th>노말</th><th>하드</th>{st.pass && <><th>노말 ×{mult}</th><th>하드 ×{mult}</th></>}</tr></thead>
+            <tbody>
+              {BOSSES.map(b => (
+                <tr key={b.id}>
+                  <th>{b.name}</th><td>{b.normal ?? ''}</td><td>{b.hard}</td>
+                  {st.pass && <><td className="mul">{b.normal ? b.normal * mult : ''}</td><td className="mul">{b.hard * mult}</td></>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3>해방 퀘스트</h3>
+          <table className="ltable ref quests">
+            <thead><tr><th></th><th>필요</th><th>누적</th></tr></thead>
+            <tbody>
+              {QUESTS.map((q, i) => (
+                <tr key={q.name}><th>{q.name}</th><td>{n(q.need)}</td><td>{n(QUESTS.slice(0, i + 1).reduce((s, x) => s + x.need, 0))}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   );
