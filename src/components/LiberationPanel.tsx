@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BOSSES, cellKey, computeLib, libStore, MAX_PARTY, PASS_MULT, QUESTS, TOTAL_NEED, useLib, type Diff, type WeekRow } from '../liberation';
+import { BOSSES, cellKey, computeLib, libStore, MAX_PARTY, PASS_MULT, QUESTS, useLib, type Diff, type WeekRow } from '../liberation';
 
 const md = (d: Date) => `${d.getMonth() + 1}/${d.getDate()}`;
 const n = (v: number) => v.toLocaleString();
@@ -12,7 +12,7 @@ function PartyCell({ week, k }: { week: number; k: string }) {
   return (
     <select className={v ? 'pc on' : 'pc'} value={v} aria-label="파티 인원"
       onChange={e => libStore.update(s => { const x = +e.target.value; if (x) s.weeks[week].clears[k] = x; else delete s.weeks[week].clears[k]; })}>
-      <option value={0}></option>
+      <option value={0}>0</option>
       {Array.from({ length: MAX_PARTY }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
     </select>
   );
@@ -57,8 +57,6 @@ function WeekCards({ rows, cur }: { rows: WeekRow[]; cur: number }) {
 export function LiberationPanel({ standalone = false }: { standalone?: boolean }) {
   const st = useLib(), r = computeLib(st);
   const mult = st.pass ? PASS_MULT : 1;
-  const free = r.freeAt >= 0 ? r.rows[r.freeAt] : undefined;
-  const lastLeft = r.rows.length ? r.rows[r.rows.length - 1].left : TOTAL_NEED;
   const [today] = useState(() => new Date());
   const curWeek = r.rows.findIndex(row => isCurrent(row.date, today));
 
@@ -66,9 +64,7 @@ export function LiberationPanel({ standalone = false }: { standalone?: boolean }
     <section className="card lib">
       <div className="card-head">
         <h2>제네시스 해방 계산기</h2>
-        {standalone
-          ? <a className="link" href={import.meta.env.BASE_URL}>메이플 알리미 ↗</a>
-          : <a className="link" href={`${import.meta.env.BASE_URL}liberation/`} target="_blank" rel="noopener">따로 보기 ↗</a>}
+        {!standalone && <a className="link" href={`${import.meta.env.BASE_URL}liberation/`} target="_blank" rel="noopener">따로 보기 ↗</a>}
         <span className="spacer"></span>
         <span className="lbl">표의 숫자는 그 보스를 잡은 파티 인원 (1 = 솔로) — 흔적은 인원수로 나눠 받습니다</span>
       </div>
@@ -80,18 +76,9 @@ export function LiberationPanel({ standalone = false }: { standalone?: boolean }
             <input type="checkbox" className="switch" checked={st.pass} onChange={e => libStore.update(s => { s.pass = e.target.checked; })} />
           </label>
         </div>
-        <div className="split-sum">
-          <div className="stat"><span className="lbl">해방까지 필요</span><span className="val">{n(TOTAL_NEED)}</span></div>
-          <div className="stat"><span className="lbl">계획대로 모으는 흔적</span><span className="val">{n(r.rows.length ? r.rows[r.rows.length - 1].total : 0)}</span></div>
-          <div className="stat"><span className="lbl">계획 끝나고 남는 양</span><span className="val">{n(Math.max(0, lastLeft))}</span></div>
-          <div className="stat hero">
-            <span className="lbl">예상 해방</span>
-            <span className="val">{free ? `${r.freeAt + 1}주차 (${md(free.date)})` : `${n(lastLeft)} 부족`}</span>
-          </div>
-        </div>
       </div>
 
-      <h3>주차별 계획</h3>
+      <h3>주차별 계획 <small>칸을 눌러 그 주에 잡은 파티 인원을 고르세요</small></h3>
       <WeekCards rows={r.rows} cur={curWeek} />
       <div className="lib-scroll">
         <table className="ltable plan">
