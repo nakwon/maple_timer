@@ -23,6 +23,23 @@ function PartyCell({ week, k }: { week: number; k: string }) {
 
 const isCurrent = (d: Date, today: Date) => today >= d && today < new Date(d.getTime() + 7 * 864e5);
 
+// 휴대폰 카드용: − 숫자 + 로 파티 인원을 1씩 (0 = 안 잡음, 최대 MAX_PARTY명)
+function PartyStepper({ week, k }: { week: number; k: string }) {
+  const st = useLib(), v = st.weeks[week].clears[k] || 0;
+  // 빠르게 연달아 눌러도 빠지지 않게 저장된 값 기준으로 더하고 뺌
+  const step = (d: number) => libStore.update(s => {
+    const x = Math.min(MAX_PARTY, Math.max(0, (s.weeks[week].clears[k] || 0) + d));
+    if (x > 0) s.weeks[week].clears[k] = x; else delete s.weeks[week].clears[k];
+  });
+  return (
+    <span className="pstep">
+      <button aria-label="인원 줄이기" disabled={v <= 0} onClick={() => step(-1)}>−</button>
+      <b className={v ? 'on' : ''}>{v}</b>
+      <button aria-label="인원 늘리기" disabled={v >= MAX_PARTY} onClick={() => step(1)}>+</button>
+    </span>
+  );
+}
+
 // 휴대폰: 주차마다 카드로 세로로 쌓고, 누르면 그 주의 보스 입력이 펼쳐짐
 function WeekCards({ rows, cur }: { rows: WeekRow[]; cur: number }) {
   const [open, setOpen] = useState(() => new Set([Math.max(0, cur)]));
@@ -44,8 +61,8 @@ function WeekCards({ rows, cur }: { rows: WeekRow[]; cur: number }) {
               {BOSSES.map(b => (
                 <div key={b.id} className="wboss">
                   <span>{b.name}</span>
-                  {b.normal ? <PartyCell week={i} k={cellKey(b.id, 'normal')} /> : <span></span>}
-                  <PartyCell week={i} k={cellKey(b.id, 'hard')} />
+                  {b.normal ? <PartyStepper week={i} k={cellKey(b.id, 'normal')} /> : <span></span>}
+                  <PartyStepper week={i} k={cellKey(b.id, 'hard')} />
                 </div>
               ))}
               {!row.free && <p className="hint">진행 중: {row.stage}</p>}
@@ -81,7 +98,7 @@ export function LiberationPanel({ standalone = false }: { standalone?: boolean }
         </div>
       </div>
 
-      <h3>주차별 계획 <small>칸을 눌러 그 주에 잡은 파티 인원을 고르세요</small></h3>
+      <h3>주차별 계획 <small>그 주에 잡은 파티 인원을 넣으세요 (1 = 솔로)</small></h3>
       <WeekCards rows={r.rows} cur={curWeek} />
       <div className="lib-scroll">
         <table className="ltable plan">
