@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BOSSES, cellKey, computeLib, libStore, MAX_PARTY, PASS_MULT, QUESTS, useLib, type Diff, type WeekRow } from '../liberation';
+import { BOSSES, cellKey, computeLib, isoDate, libStore, MAX_PARTY, parseDate, PASS_MULT, QUESTS, thisThursday, useLib, type Diff, type WeekRow } from '../liberation';
 
 const md = (d: Date) => `${d.getMonth() + 1}/${d.getDate()}`;
 const n = (v: number) => v.toLocaleString();
@@ -91,7 +91,8 @@ export function LiberationPanel({ standalone = false }: { standalone?: boolean }
 
       <div className="lib-top">
         <div className="lib-opts">
-          <label className="field">시작 주 (목요일)<input type="date" value={st.start} onChange={e => e.target.value && libStore.update(s => { s.start = e.target.value; })} /></label>
+          <label className="field">시작 주 (목요일)<input type="date" value={st.start} onClick={e => e.currentTarget.showPicker?.()} onChange={e => e.target.value && libStore.update(s => { s.start = isoDate(thisThursday(parseDate(e.target.value))); })}
+            onKeyDown={e => { if (e.key === 'Tab') return; e.preventDefault(); if (e.key === 'Enter' || e.key === ' ') e.currentTarget.showPicker?.(); }} /></label>
           <label className="field">제네시스 패스 (흔적 ×{PASS_MULT})
             <input type="checkbox" className="switch" checked={st.pass} onChange={e => libStore.update(s => { s.pass = e.target.checked; })} />
           </label>

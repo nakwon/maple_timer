@@ -187,7 +187,7 @@ input.inline.wide { width: 64px; }
 .lib h3 small { font-weight: 500; color: var(--muted); margin-left: 6px; font-size: 12px; }
 .lib-top { margin-top: 14px; }
 .lib-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; }
-.lib-opts .field input[type=date] { width: 140px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--text); }
+.lib-opts .field input[type=date] { cursor: pointer; width: 140px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--text); }
 .lib-refs { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
 .ltable { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
 .ltable th, .ltable td { border: 1px solid var(--line); padding: 5px 10px; text-align: center; white-space: nowrap; }

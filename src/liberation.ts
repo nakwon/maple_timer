@@ -57,7 +57,7 @@ export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMo
 export const parseDate = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 
 export function computeLib({ start, pass, weeks }: LibState): LibResult {
-  const s0 = parseDate(start);
+  const s0 = thisThursday(parseDate(start)); // 메이플 주간은 목요일 시작: 아무 날짜나 골라도 그 주 목요일로
   let total = 0, freeAt = -1;
   const rows = weeks.map((w, i) => {
     const sum = weekSum(w, pass);
@@ -75,7 +75,7 @@ export const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 
 
 const KEY = 'maple-liberation';
 const DEFAULTS = (): LibState => ({
-  start: isoDate(thisThursday()), pass: true,
+  start: '2026-12-17', pass: true,
   weeks: Array.from({ length: 4 }, () => ({ clears: {} })), // 처음엔 빈 4주
 });
 
