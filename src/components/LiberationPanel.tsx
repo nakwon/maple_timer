@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BOSSES, cellKey, computeLib, isoDate, libStore, MAX_PARTY, parseDate, PASS_MULT, QUESTS, thisThursday, useLib, type Diff, type WeekRow } from '../liberation';
+import { BOSSES, cellKey, computeLib, isoDate, libStore, MAX_PARTY, parseDate, PASS_MULT, QUESTS, setParty, thisThursday, useLib, type Diff, type WeekRow } from '../liberation';
 
 const md = (d: Date) => `${d.getMonth() + 1}/${d.getDate()}`;
 const n = (v: number) => v.toLocaleString();
@@ -10,11 +10,13 @@ const COLS = BOSSES.flatMap((b, bi) => DIFFS.filter(([d]) => b[d]).map(([d, labe
 // pl: 같은 보스의 노말 칸 (오른쪽 하드 칸과의 사이 선만 옅게)
 const cellCls = (c: (typeof COLS)[number], extra = '') => [extra, c.d === 'normal' && c.boss.normal ? 'pl' : '', c.alt ? 'alt' : ''].filter(Boolean).join(' ');
 
-function PartyCell({ week, k }: { week: number; k: string }) {
-  const st = useLib(), v = st.weeks[week].clears[k] || 0;
+type PartyProps = { week: number; boss: string; d: Diff };
+
+function PartyCell({ week, boss, d }: PartyProps) {
+  const st = useLib(), v = st.weeks[week].clears[cellKey(boss, d)] || 0;
   return (
     <select className={v ? 'pc on' : 'pc'} value={v} aria-label="파티 인원"
-      onChange={e => libStore.update(s => { const x = +e.target.value; if (x) s.weeks[week].clears[k] = x; else delete s.weeks[week].clears[k]; })}>
+      onChange={e => { const x = +e.target.value; setParty(week, boss, d, () => x); }}>
       <option value={0}>0</option>
       {Array.from({ length: MAX_PARTY }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}
     </select>
@@ -24,13 +26,10 @@ function PartyCell({ week, k }: { week: number; k: string }) {
 const isCurrent = (d: Date, today: Date) => today >= d && today < new Date(d.getTime() + 7 * 864e5);
 
 // 휴대폰 카드용: − 숫자 + 로 파티 인원을 1씩 (0 = 안 잡음, 최대 MAX_PARTY명)
-function PartyStepper({ week, k }: { week: number; k: string }) {
-  const st = useLib(), v = st.weeks[week].clears[k] || 0;
+function PartyStepper({ week, boss, d }: PartyProps) {
+  const st = useLib(), v = st.weeks[week].clears[cellKey(boss, d)] || 0;
   // 빠르게 연달아 눌러도 빠지지 않게 저장된 값 기준으로 더하고 뺌
-  const step = (d: number) => libStore.update(s => {
-    const x = Math.min(MAX_PARTY, Math.max(0, (s.weeks[week].clears[k] || 0) + d));
-    if (x > 0) s.weeks[week].clears[k] = x; else delete s.weeks[week].clears[k];
-  });
+  const step = (by: number) => setParty(week, boss, d, cur => cur + by);
   return (
     <span className="pstep">
       <button aria-label="인원 줄이기" disabled={v <= 0} onClick={() => step(-1)}>−</button>
@@ -61,8 +60,8 @@ function WeekCards({ rows, cur }: { rows: WeekRow[]; cur: number }) {
               {BOSSES.map(b => (
                 <div key={b.id} className="wboss">
                   <span>{b.name}</span>
-                  {b.normal ? <PartyStepper week={i} k={cellKey(b.id, 'normal')} /> : <span></span>}
-                  <PartyStepper week={i} k={cellKey(b.id, 'hard')} />
+                  {b.normal ? <PartyStepper week={i} boss={b.id} d="normal" /> : <span></span>}
+                  <PartyStepper week={i} boss={b.id} d="hard" />
                 </div>
               ))}
               {!row.free && <p className="hint">진행 중: {row.stage}</p>}
@@ -125,7 +124,7 @@ export function LiberationPanel({ standalone = false }: { standalone?: boolean }
                   <td className="date stick d">{md(row.date)}</td><td className="wk stick w">{i + 1}주차</td>
                   {COLS.map(c => {
                     const k = cellKey(c.boss.id, c.d);
-                    return <td key={k} className={cellCls(c)}><PartyCell week={i} k={k} /></td>;
+                    return <td key={k} className={cellCls(c)}><PartyCell week={i} boss={c.boss.id} d={c.d} /></td>;
                   })}
                   <td className="num grp">{n(row.sum)}</td>
                   <td className="num">{n(row.total)}</td>

@@ -103,4 +103,14 @@ export const libStore = {
   reset() { libStore.update(s => Object.assign(s, DEFAULTS())); },
 };
 
+// 인원 넣기 (0 = 안 잡음). 같은 주에 노말·하드 중 하나만 잡으므로, 한쪽에 넣으면 다른 쪽은 0으로
+export const setParty = (week: number, bossId: string, d: Diff, next: (cur: number) => number) => libStore.update(s => {
+  const { clears } = s.weeks[week], k = cellKey(bossId, d);
+  const x = Math.min(MAX_PARTY, Math.max(0, next(clears[k] || 0)));
+  if (x > 0) {
+    clears[k] = x;
+    delete clears[cellKey(bossId, d === 'normal' ? 'hard' : 'normal')];
+  } else delete clears[k];
+});
+
 export const useLib = () => useSyncExternalStore(libStore.subscribe, libStore.get);
